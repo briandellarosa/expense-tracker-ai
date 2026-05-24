@@ -5,7 +5,8 @@ import { useExpenses } from '@/hooks/useExpenses';
 import Dashboard from '@/components/Dashboard';
 import ExpenseList from '@/components/ExpenseList';
 import ExpenseForm from '@/components/ExpenseForm';
-import { LayoutDashboard, List, PlusCircle, Sparkles } from 'lucide-react';
+import ExportHub from '@/components/ExportHub';
+import { LayoutDashboard, List, PlusCircle, Sparkles, Share2 } from 'lucide-react';
 import { Expense } from '@/lib/types';
 
 type Tab = 'dashboard' | 'expenses' | 'add';
@@ -15,6 +16,7 @@ export default function Home() {
     useExpenses();
   const [tab, setTab] = useState<Tab>('dashboard');
   const [seeded, setSeeded] = useState(false);
+  const [showHub, setShowHub] = useState(false);
 
   function handleSeed() {
     seedSampleData();
@@ -49,14 +51,24 @@ export default function Home() {
               </div>
             </div>
 
-            {!seeded && expenses.length === 0 && loaded && (
-              <button
-                onClick={handleSeed}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition"
-              >
-                <Sparkles size={13} /> Load sample data
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              {!seeded && expenses.length === 0 && loaded && (
+                <button
+                  onClick={handleSeed}
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition"
+                >
+                  <Sparkles size={13} /> Load sample data
+                </button>
+              )}
+              {expenses.length > 0 && (
+                <button
+                  onClick={() => setShowHub(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 rounded-lg hover:from-violet-700 hover:to-indigo-700 shadow-sm transition"
+                >
+                  <Share2 size={13} /> Share & Export
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -118,6 +130,7 @@ export default function Home() {
           </>
         )}
       </main>
+      {showHub && <ExportHub expenses={expenses} onClose={() => setShowHub(false)} />}
     </div>
   );
 }
