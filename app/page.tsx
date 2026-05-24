@@ -1,64 +1,122 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import { useExpenses } from '@/hooks/useExpenses';
+import Dashboard from '@/components/Dashboard';
+import ExpenseList from '@/components/ExpenseList';
+import ExpenseForm from '@/components/ExpenseForm';
+import { LayoutDashboard, List, PlusCircle, Sparkles } from 'lucide-react';
+import { Expense } from '@/lib/types';
+
+type Tab = 'dashboard' | 'expenses' | 'add';
 
 export default function Home() {
+  const { expenses, loaded, addExpense, updateExpense, deleteExpense, seedSampleData } =
+    useExpenses();
+  const [tab, setTab] = useState<Tab>('dashboard');
+  const [seeded, setSeeded] = useState(false);
+
+  function handleSeed() {
+    seedSampleData();
+    setSeeded(true);
+    setTab('dashboard');
+  }
+
+  function handleAddExpense(data: Omit<Expense, 'id' | 'createdAt'>) {
+    addExpense(data);
+    setTab('expenses');
+  }
+
+  const tabs: { id: Tab; label: string; icon: React.ElementType }[] = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'expenses', label: 'Expenses', icon: List },
+    { id: 'add', label: 'Add', icon: PlusCircle },
+  ];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center shadow">
+                <span className="text-white text-base font-bold">$</span>
+              </div>
+              <div>
+                <h1 className="text-base font-bold text-gray-900 leading-tight">Expense Tracker</h1>
+                <p className="text-[10px] text-gray-400 leading-tight">Personal Finance</p>
+              </div>
+            </div>
+
+            {!seeded && expenses.length === 0 && loaded && (
+              <button
+                onClick={handleSeed}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition"
+              >
+                <Sparkles size={13} /> Load sample data
+              </button>
+            )}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </header>
+
+      {/* Tab nav */}
+      <nav className="bg-white border-b border-gray-200">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <div className="flex">
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                className={`flex items-center gap-1.5 px-5 py-3.5 text-sm font-medium border-b-2 transition ${
+                  tab === t.id
+                    ? 'border-indigo-600 text-indigo-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                <t.icon size={15} />
+                {t.label}
+                {t.id === 'expenses' && expenses.length > 0 && (
+                  <span className="ml-1 text-[10px] font-semibold bg-gray-100 text-gray-600 rounded-full px-1.5 py-0.5">
+                    {expenses.length}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
         </div>
+      </nav>
+
+      {/* Content */}
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
+        {!loaded ? (
+          <div className="flex items-center justify-center py-24">
+            <div className="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : (
+          <>
+            {tab === 'dashboard' && <Dashboard expenses={expenses} />}
+
+            {tab === 'expenses' && (
+              <ExpenseList
+                expenses={expenses}
+                onUpdate={updateExpense}
+                onDelete={deleteExpense}
+              />
+            )}
+
+            {tab === 'add' && (
+              <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm max-w-lg mx-auto">
+                <h2 className="text-lg font-semibold text-gray-900 mb-1">New Expense</h2>
+                <p className="text-sm text-gray-400 mb-5">
+                  Fill in the details below to record an expense.
+                </p>
+                <ExpenseForm onSave={handleAddExpense} />
+              </div>
+            )}
+          </>
+        )}
       </main>
     </div>
   );
