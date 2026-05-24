@@ -44,11 +44,11 @@ export function filterExpenses(expenses: Expense[], filters: ExpenseFilters): Ex
 }
 
 export function exportToCSV(expenses: Expense[]): void {
-  const headers = ['Date', 'Amount', 'Category', 'Description'];
+  const headers = ['Date', 'Category', 'Amount', 'Description'];
   const rows = expenses.map((e) => [
     e.date,
-    e.amount.toFixed(2),
     e.category,
+    e.amount.toFixed(2),
     `"${e.description.replace(/"/g, '""')}"`,
   ]);
   const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
