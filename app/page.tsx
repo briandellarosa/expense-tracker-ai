@@ -5,7 +5,8 @@ import { useExpenses } from '@/hooks/useExpenses';
 import Dashboard from '@/components/Dashboard';
 import ExpenseList from '@/components/ExpenseList';
 import ExpenseForm from '@/components/ExpenseForm';
-import { LayoutDashboard, List, PlusCircle, Sparkles } from 'lucide-react';
+import ExportModal from '@/components/ExportModal';
+import { LayoutDashboard, List, PlusCircle, Sparkles, Download } from 'lucide-react';
 import { Expense } from '@/lib/types';
 
 type Tab = 'dashboard' | 'expenses' | 'add';
@@ -15,6 +16,7 @@ export default function Home() {
     useExpenses();
   const [tab, setTab] = useState<Tab>('dashboard');
   const [seeded, setSeeded] = useState(false);
+  const [showExport, setShowExport] = useState(false);
 
   function handleSeed() {
     seedSampleData();
@@ -49,14 +51,24 @@ export default function Home() {
               </div>
             </div>
 
-            {!seeded && expenses.length === 0 && loaded && (
-              <button
-                onClick={handleSeed}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition"
-              >
-                <Sparkles size={13} /> Load sample data
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              {!seeded && expenses.length === 0 && loaded && (
+                <button
+                  onClick={handleSeed}
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition"
+                >
+                  <Sparkles size={13} /> Load sample data
+                </button>
+              )}
+              {expenses.length > 0 && (
+                <button
+                  onClick={() => setShowExport(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 shadow-sm transition"
+                >
+                  <Download size={13} /> Export
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -118,6 +130,9 @@ export default function Home() {
           </>
         )}
       </main>
+      {showExport && (
+        <ExportModal expenses={expenses} onClose={() => setShowExport(false)} />
+      )}
     </div>
   );
 }
