@@ -1,3 +1,4 @@
+import { format, subDays } from 'date-fns';
 import { Expense, ExpenseFilters, Category } from './types';
 
 export function formatCurrency(amount: number): string {
@@ -94,4 +95,33 @@ export function getTopCategory(expenses: Expense[]): Category | null {
   const entries = Object.entries(grouped);
   if (!entries.length) return null;
   return entries.sort(([, a], [, b]) => b - a)[0][0] as Category;
+}
+
+/**
+ * Counts consecutive days, ending today, whose total spending stays within the budget.
+ * Days before the first recorded expense don't count, so the streak has a real start.
+ */
+export function getBudgetStreak(
+  expenses: Expense[],
+  dailyBudget: number,
+  today: Date = new Date()
+): number {
+  if (!expenses.length) return 0;
+
+  const dailyTotals: Record<string, number> = {};
+  let firstDate = expenses[0].date;
+  expenses.forEach((e) => {
+    dailyTotals[e.date] = (dailyTotals[e.date] || 0) + e.amount;
+    if (e.date < firstDate) firstDate = e.date;
+  });
+
+  let streak = 0;
+  let day = today;
+  let key = format(day, 'yyyy-MM-dd');
+  while (key >= firstDate && (dailyTotals[key] || 0) <= dailyBudget) {
+    streak += 1;
+    day = subDays(day, 1);
+    key = format(day, 'yyyy-MM-dd');
+  }
+  return streak;
 }

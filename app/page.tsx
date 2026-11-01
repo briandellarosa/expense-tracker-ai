@@ -5,10 +5,11 @@ import { useExpenses } from '@/hooks/useExpenses';
 import Dashboard from '@/components/Dashboard';
 import ExpenseList from '@/components/ExpenseList';
 import ExpenseForm from '@/components/ExpenseForm';
-import { LayoutDashboard, List, PlusCircle, Sparkles } from 'lucide-react';
+import MonthlyInsights from '@/components/MonthlyInsights';
+import { ChartPie, LayoutDashboard, List, PlusCircle, Sparkles } from 'lucide-react';
 import { Expense } from '@/lib/types';
 
-type Tab = 'dashboard' | 'expenses' | 'add';
+type Tab = 'dashboard' | 'insights' | 'expenses' | 'add';
 
 export default function Home() {
   const { expenses, loaded, addExpense, updateExpense, deleteExpense, seedSampleData } =
@@ -29,6 +30,7 @@ export default function Home() {
 
   const tabs: { id: Tab; label: string; icon: React.ElementType }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'insights', label: 'Insights', icon: ChartPie },
     { id: 'expenses', label: 'Expenses', icon: List },
     { id: 'add', label: 'Add', icon: PlusCircle },
   ];
@@ -64,18 +66,18 @@ export default function Home() {
       {/* Tab nav */}
       <nav className="bg-white border-b border-gray-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <div className="flex">
+          <div className="flex overflow-x-auto">
             {tabs.map((t) => (
               <button
                 key={t.id}
                 onClick={() => setTab(t.id)}
-                className={`flex items-center gap-1.5 px-5 py-3.5 text-sm font-medium border-b-2 transition ${
+                className={`flex items-center gap-1.5 shrink-0 px-2.5 sm:px-5 py-3.5 text-sm font-medium border-b-2 transition ${
                   tab === t.id
                     ? 'border-indigo-600 text-indigo-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
-                <t.icon size={15} />
+                <t.icon size={15} className="hidden sm:block" />
                 {t.label}
                 {t.id === 'expenses' && expenses.length > 0 && (
                   <span className="ml-1 text-[10px] font-semibold bg-gray-100 text-gray-600 rounded-full px-1.5 py-0.5">
@@ -97,6 +99,8 @@ export default function Home() {
         ) : (
           <>
             {tab === 'dashboard' && <Dashboard expenses={expenses} />}
+
+            {tab === 'insights' && <MonthlyInsights expenses={expenses} />}
 
             {tab === 'expenses' && (
               <ExpenseList
